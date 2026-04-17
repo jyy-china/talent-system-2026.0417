@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>机械人才路径决策系统（最终版）</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body {font-family: Arial;background:#f5f7fa;padding:20px;}
+.container {max-width:900px;margin:auto;}
+.card {background:white;padding:20px;margin-top:15px;border-radius:10px;}
+input,select {width:100%;margin:5px 0;padding:8px;}
+button {margin:10px 5px;padding:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>机械人才路径决策系统</h1>
+
+<div class="card">
+<select id="track">
+<option value="academic">学术界</option>
+<option value="industry">产业界</option>
+<option value="government">政界</option>
+</select>
+
+<select id="stage">
+<option>本科</option>
+<option>硕士</option>
+<option>博士</option>
+</select>
+</div>
+
+<div class="card">
+<h3>能力输入（0-100）</h3>
+<input id="model" placeholder="建模能力">
+<input id="problem" placeholder="问题解决能力">
+<input id="resource" placeholder="资源整合能力">
+<input id="output" placeholder="成果输出能力">
+<input id="strategy" placeholder="战略能力">
+</div>
+
+<button onclick="run()">生成分析</button>
+<button onclick="exportPDF()">导出PDF</button>
+
+<canvas id="chart"></canvas>
+<div id="result"></div>
+
+</div>
+
+<script>
+let chart;
+
+function get(id){ return Number(document.getElementById(id).value)||60 }
+
+function score(a,t){
+const w={
+academic:[0.25,0.25,0.15,0.25,0.1],
+industry:[0.2,0.3,0.2,0.2,0.1],
+government:[0.1,0.2,0.3,0.2,0.2]
+}[t];
+return (a[0]*w[0]+a[1]*w[1]+a[2]*w[2]+a[3]*w[3]+a[4]*w[4]).toFixed(1)
+}
+
+function run(){
+const t=document.getElementById("track").value;
+const a=[get("model"),get("problem"),get("resource"),get("output"),get("strategy")];
+
+if(chart) chart.destroy();
+
+chart=new Chart(document.getElementById("chart"),{
+type:'radar',
+data:{
+labels:["建模","问题","资源","成果","战略"],
+datasets:[{data:a}]
+}
+});
+
+let s=score(a,t);
+
+document.getElementById("result").innerHTML=`
+<div class="card" id="report">
+<h2>人才画像报告</h2>
+<p>评分：${s}</p>
+<p>路径：${t==="academic"?"博士→实验室→人才计划":t==="industry"?"工程师→技术负责人":"公务员→干部"}</p>
+<p>建议：强化最低能力项</p>
+</div>`;
+}
+
+function exportPDF(){
+html2pdf().from(document.getElementById("report")).save();
+}
+</script>
+
+</body>
+</html>
